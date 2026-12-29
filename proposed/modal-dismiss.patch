@@ -1,0 +1,19 @@
+diff --git a/node_modules/react-native-keyboard-controller/android/src/main/java/com/reactnativekeyboardcontroller/modal/ModalAttachedWatcher.kt b/node_modules/react-native-keyboard-controller/android/src/main/java/com/reactnativekeyboardcontroller/modal/ModalAttachedWatcher.kt
+index 1550974..2499002 100644
+--- a/node_modules/react-native-keyboard-controller/android/src/main/java/com/reactnativekeyboardcontroller/modal/ModalAttachedWatcher.kt
++++ b/node_modules/react-native-keyboard-controller/android/src/main/java/com/reactnativekeyboardcontroller/modal/ModalAttachedWatcher.kt
+@@ -88,7 +88,13 @@ class ModalAttachedWatcher(
+       }
+ 
+       dialog?.setOnDismissListener {
+-        callback.syncKeyboardPosition()
++        // Below Android 11 the main window's callback was never paused and has followed the keyboard
++        // all along. This window is gone by now and always reads "no keyboard", also while it still
++        // stands, and the main callback does not notice what is written past it: the page then
++        // leaves the focused field under the keyboard. So only the callback that was attached speaks.
++        if (areEventsComingFromOwnWindow) {
++          callback.syncKeyboardPosition()
++        }
+         callback.destroy()
+         eventView.removeSelf()
+         // un-pause it in next frame because straight away `onApplyWindowInsets` will be called
